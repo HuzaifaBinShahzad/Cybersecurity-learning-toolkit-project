@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Learning Toolkit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 100%);
+            color: #00ff41;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 255, 65, 0.1);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tool-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .tool-card h3 {
+            color: #ff6b35;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff41;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a3a;
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            color: #00ff41;
+            font-family: inherit;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .strength-meter {
+            height: 20px;
+            background: #1a1a3a;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .weak { background: #ff4444; }
+        .medium { background: #ffaa00; }
+        .strong { background: #00ff41; }
+
+        .scan-results {
+            margin-top: 15px;
+        }
+
+        .vulnerability {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+
+        .critical { background: rgba(255, 68, 68, 0.2); border-left: 4px solid #ff4444; }
+        .warning { background: rgba(255, 170, 0, 0.2); border-left: 4px solid #ffaa00; }
+        .info { background: rgba(0, 255, 65, 0.2); border-left: 4px solid #00ff41; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Cybersecurity Learning Toolkit</h1>
+            <p>Educational tools to learn about cybersecurity concepts safely</p>
+        </div>
+
+        <div class="tools-grid">
+            <!-- Password Strength Analyzer -->
+            <div class="tool-card">
+                <h3>🔐 Password Strength Analyzer</h3>
+                <div class="input-group">
+                    <label>Enter a password to analyze:</label>
+                    <input type="password" id="password-input" placeholder="Enter password...">
+                </div>
+                <button class="btn" onclick="analyzePassword()">Analyze Password</button>
+                <div id="password-result" class="result" style="display: none;">
+                    <div id="strength-text"></div>
+                    <div class="strength-meter">
+                        <div id="strength-fill" class="strength-fill"></div>
+                    </div>
+                    <div id="password-feedback"></div>
+                </div>
+            </div>
+
+            <!-- Hash Generator -->
+            <div class="tool-card">
+                <h3>🔢 Hash Generator</h3>
+                <div class="input-group">
+                    <label>Text to hash:</label>
+                    <input type="text" id="hash-input" placeholder="Enter text...">
+                </div>
+                <button class="btn" onclick="generateHash()">Generate Hashes</button>
+                <div id="hash-result" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Network Scanner Simulator -->
+            <div class="tool-card">
+                <h3>🌐 Network Scanner Simulator</h3>
+                <div class="input-group">
+                    <label>Target IP Address:</label>
+                    <input type="text" id="ip-input" placeholder="e.g., 192.168.1.1" value="192.168.1.1">
+                </div>
+                <button class="btn" onclick="simulateNetworkScan()">Start Scan</button>
+                <div id="scan-result" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Security Headers Checker -->
+            <div class="tool-card">
+                <h3>🔍 Security Headers Checker</h3>
+                <div class="input-group">
+                    <label>Website URL:</label>
+                    <input type="text" id="url-input" placeholder="https://example.com">
+                </div>
+                <button class="btn" onclick="checkSecurityHeaders()">Check Headers</button>
+                <div id="headers-result" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Encryption/Decryption Tool -->
+            <div class="tool-card">
+                <h3>🔐 Simple Cipher Tool</h3>
+                <div class="input-group">
+                    <label>Message:</label>
+                    <textarea id="cipher-input" placeholder="Enter your message..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Shift Value (1-25):</label>
+                    <input type="number" id="shift-input" min="1" max="25" value="3">
+                </div>
+                <button class="btn" onclick="encryptMessage()">Encrypt</button>
+                <button class="btn" onclick="decryptMessage()">Decrypt</button>
+                <div id="cipher-result" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- SQL Injection Demo -->
+            <div class="tool-card">
+                <h3>⚠️ SQL Injection Demo</h3>
+                <div class="input-group">
+                    <label>Username:</label>
+                    <input type="text" id="sql-username" placeholder="Enter username...">
+                </div>
+                <div class="input-group">
+                    <label>Password:</label>
+                    <input type="password" id="sql-password" placeholder="Enter password...">
+                </div>
+                <button class="btn" onclick="demonstrateSQLInjection()">Login</button>
+                <div id="sql-result" class="result" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password Strength Analyzer
+        function analyzePassword() {
+            const password = document.getElementById('password-input').value;
+            const result = document.getElementById('password-result');
+            const strengthText = document.getElementById('strength-text');
+            const strengthFill = document.getElementById('strength-fill');
+            const feedback = document.getElementById('password-feedback');
+            
+            if (!password) {
+                alert('Please enter a password');
+                return;
+            }
+            
+            let score = 0;
+            let feedback_text = 'Recommendations:\n';
+            
+            // Length check
+            if (password.length >= 8) score += 20;
+            else feedback_text += '• Use at least 8 characters\n';
+            
+            if (password.length >= 12) score += 10;
+            else feedback_text += '• Consider using 12+ characters for better security\n';
+            
+            // Character variety
+            if (/[a-z]/.test(password)) score += 15;
+            else feedback_text += '• Include lowercase letters\n';
+            
+            if (/[A-Z]/.test(password)) score += 15;
+            else feedback_text += '• Include uppercase letters\n';
+            
+            if (/[0-9]/.test(password)) score += 15;
+            else feedback_text += '• Include numbers\n';
+            
+            if (/[^a-zA-Z0-9]/.test(password)) score += 25;
+            else feedback_text += '• Include special characters (!@#$%^&*)\n';
+            
+            // Determine strength
+            let strength, className, width;
+            if (score < 50) {
+                strength = 'Weak';
+                className = 'weak';
+                width = '33%';
+            } else if (score < 80) {
+                strength = 'Medium';
+                className = 'medium';
+                width = '66%';
+            } else {
+                strength = 'Strong';
+                className = 'strong';
+                width = '100%';
+                feedback_text = 'Great! This is a strong password.';
+            }
+            
+            strengthText.textContent = `Strength: ${strength} (${score}/100)`;
+            strengthFill.className = `strength-fill ${className}`;
+            strengthFill.style.width = width;
+            feedback.textContent = feedback_text;
+            result.style.display = 'block';
+        }
+
+        // Hash Generator
+        async function generateHash() {
+            const text = document.getElementById('hash-input').value;
+            const result = document.getElementById('hash-result');
+            
+            if (!text) {
+                alert('Please enter text to hash');
+                return;
+            }
+            
+            // Simple hash functions (for educational purposes)
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            
+            try {
+                const sha256Hash = await crypto.subtle.digest('SHA-256', data);
+                const sha256Hex = Array.from(new Uint8Array(sha256Hash))
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+                
+                const sha1Hash = await crypto.subtle.digest('SHA-1', data);
+                const sha1Hex = Array.from(new Uint8Array(sha1Hash))
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+                
+                result.innerHTML = `Original Text: ${text}\n\nSHA-256: ${sha256Hex}\n\nSHA-1: ${sha1Hex}\n\nNote: These are one-way cryptographic functions used for data integrity verification.`;
+                result.style.display = 'block';
+            } catch (error) {
+                result.innerHTML = 'Error generating hash: ' + error.message;
+                result.style.display = 'block';
+            }
+        }
+
+        // Network Scanner Simulator
+        function simulateNetworkScan() {
+            const ip = document.getElementById('ip-input').value;
+            const result = document.getElementById('scan-result');
+            
+            if (!ip) {
+                alert('Please enter an IP address');
+                return;
+            }
+            
+            result.innerHTML = 'Scanning... Please wait.';
+            result.style.display = 'block';
+            
+            setTimeout(() => {
+                const ports = [22, 23, 53, 80, 443, 993, 995];
+                const openPorts = ports.filter(() => Math.random() > 0.6);
+                const services = {
+                    22: 'SSH',
+                    23: 'Telnet',
+                    53: 'DNS',
+                    80: 'HTTP',
+                    443: 'HTTPS',
+                    993: 'IMAPS',
+                    995: 'POP3S'
+                };
+                
+                let scanResults = `Network Scan Results for ${ip}\n`;
+                scanResults += `Scan completed at: ${new Date().toLocaleString()}\n\n`;
+                scanResults += `Open Ports Found:\n`;
+                
+                if (openPorts.length === 0) {
+                    scanResults += 'No open ports detected.\n';
+                } else {
+                    openPorts.forEach(port => {
+                        scanResults += `Port ${port}: OPEN (${services[port] || 'Unknown'})\n`;
+                    });
+                }
+                
+                scanResults += `\nSecurity Notes:\n`;
+                scanResults += `• This is a simulated scan for educational purposes\n`;
+                scanResults += `• Real network scanning should only be done on your own networks\n`;
+                scanResults += `• Unauthorized scanning may be illegal\n`;
+                
+                result.innerHTML = scanResults;
+            }, 2000);
+        }
+
+        // Security Headers Checker
+        function checkSecurityHeaders() {
+            const url = document.getElementById('url-input').value;
+            const result = document.getElementById('headers-result');
+            
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+            
+            // Simulate security header check
+            const headers = [
+                { name: 'Content-Security-Policy', present: Math.random() > 0.5, importance: 'High' },
+                { name: 'Strict-Transport-Security', present: Math.random() > 0.4, importance: 'High' },
+                { name: 'X-Frame-Options', present: Math.random() > 0.3, importance: 'Medium' },
+                { name: 'X-Content-Type-Options', present: Math.random() > 0.6, importance: 'Medium' },
+                { name: 'Referrer-Policy', present: Math.random() > 0.5, importance: 'Low' }
+            ];
+            
+            let headerResults = `Security Headers Analysis for: ${url}\n\n`;
+            
+            headers.forEach(header => {
+                const status = header.present ? '✅ PRESENT' : '❌ MISSING';
+                const risk = header.present ? 'Good' : 
+                    header.importance === 'High' ? 'High Risk' :
+                    header.importance === 'Medium' ? 'Medium Risk' : 'Low Risk';
+                
+                headerResults += `${header.name}: ${status} (${risk})\n`;
+            });
+            
+            headerResults += `\nNote: This is a simulated analysis for educational purposes.\n`;
+            headerResults += `Real header checking requires actual HTTP requests.`;
+            
+            result.innerHTML = headerResults;
+            result.style.display = 'block';
+        }
+
+        // Caesar Cipher Tool
+        function caesarCipher(text, shift, encrypt = true) {
+            const factor = encrypt ? shift : -shift;
+            return text.replace(/[a-zA-Z]/g, char => {
+                const start = char <= 'Z' ? 65 : 97;
+                return String.fromCharCode(((char.charCodeAt(0) - start + factor + 26) % 26) + start);
+            });
+        }
+
+        function encryptMessage() {
+            const message = document.getElementById('cipher-input').value;
+            const shift = parseInt(document.getElementById('shift-input').value);
+            const result = document.getElementById('cipher-result');
+            
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            const encrypted = caesarCipher(message, shift, true);
+            result.innerHTML = `Original: ${message}\nEncrypted: ${encrypted}\nShift: ${shift}`;
+            result.style.display = 'block';
+        }
+
+        function decryptMessage() {
+            const message = document.getElementById('cipher-input').value;
+            const shift = parseInt(document.getElementById('shift-input').value);
+            const result = document.getElementById('cipher-result');
+            
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            const decrypted = caesarCipher(message, shift, false);
+            result.innerHTML = `Original: ${message}\nDecrypted: ${decrypted}\nShift: ${shift}`;
+            result.style.display = 'block';
+        }
+
+        // SQL Injection Demo
+        function demonstrateSQLInjection() {
+            const username = document.getElementById('sql-username').value;
+            const password = document.getElementById('sql-password').value;
+            const result = document.getElementById('sql-result');
+            
+            if (!username || !password) {
+                alert('Please enter both username and password');
+                return;
+            }
+            
+            // Simulate SQL injection vulnerability
+            const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+            
+            let response = `Simulated SQL Query:\n${query}\n\n`;
+            
+            // Check for common SQL injection patterns
+            const injectionPatterns = [
+                "' OR '1'='1",
+                "' OR 1=1--",
+                "admin'--",
+                "' UNION SELECT",
+                "'; DROP TABLE"
+            ];
+            
+            const isInjection = injectionPatterns.some(pattern => 
+                username.includes(pattern) || password.includes(pattern)
+            );
+            
+            if (isInjection) {
+                response += `🚨 SQL INJECTION DETECTED!\n\n`;
+                response += `This input contains potential SQL injection patterns.\n`;
+                response += `In a real application, this could:\n`;
+                response += `• Bypass authentication\n`;
+                response += `• Access unauthorized data\n`;
+                response += `• Modify or delete database records\n`;
+                response += `• Execute system commands\n\n`;
+                response += `Prevention methods:\n`;
+                response += `• Use parameterized queries\n`;
+                response += `• Input validation and sanitization\n`;
+                response += `• Principle of least privilege\n`;
+                response += `• Web Application Firewalls (WAF)`;
+            } else if (username === 'admin' && password === 'password123') {
+                response += `✅ Login successful!\n`;
+                response += `Welcome, ${username}!`;
+            } else {
+                response += `❌ Invalid credentials.\n`;
+                response += `Try: admin / password123 for normal login\n`;
+                response += `Or try: admin'-- for SQL injection demo`;
+            }
+            
+            result.innerHTML = response;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
